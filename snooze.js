@@ -144,6 +144,31 @@
     };
   }
   if (menu) {
+    const format = new Intl.NumberFormat();
+    let tabId;
+    function renderTabCount(count) {
+      for (const id of ['snooze-count', 'snooze-dialog-count']) {
+        document.getElementById(id).value = Number.isSafeInteger(count) ? format.format(count) : '—';
+      }
+    }
+    ClearfeedSettings.watch(values => {
+      const count = values[CLEARFEED_SNOOZE_ACTIVITY_KEY].total;
+      for (const id of ['snooze-all-time', 'snooze-dialog-all-time']) document.getElementById(id).value = format.format(count);
+    }, () => { document.getElementById('snooze-summary').textContent = 'Could not load the Snooze count.'; }, { [CLEARFEED_SNOOZE_ACTIVITY_KEY]: { total: 0 } });
+    chrome.runtime.onMessage.addListener((message, sender) => {
+      if (message?.kind === 'clearfeed:snooze-activity' && sender.id === chrome.runtime.id && sender.tab?.id === tabId) renderTabCount(message.count);
+    });
+    (async () => {
+      try {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!ClearfeedSettings.isX(tab?.url)) return;
+        tabId = tab.id;
+        const response = await chrome.tabs.sendMessage(tabId, { kind: 'clearfeed:snooze-status' }, { frameId: 0 });
+        renderTabCount(response?.count);
+      } catch { renderTabCount(); }
+    })();
+  }
+  if (menu) {
     const toggle = document.getElementById('snooze-enabled');
     const summary = document.getElementById('snooze-summary');
     document.getElementById('snooze-topics').onclick = openTopics;
@@ -160,6 +185,44 @@
     };
   } else if (!menu) {
     const revealed = new WeakMap();
+    const countedIds = new Set();
+    const countedNodes = new WeakMap();
+    let count = 0;
+    let savedCount = 0;
+    let reporting = false;
+    let retry;
+    function recordCover(post, signature) {
+      const link = post.querySelector('[data-testid="User-Name"] a[href*="/status/"], a[href$="/analytics"]');
+      const id = link?.getAttribute('href')?.match(/\/status\/(\d+)(?:[/?#]|$)/)?.[1];
+      const previous = countedNodes.get(post);
+      if (id) {
+        const alreadyCounted = countedIds.has(id) || (previous?.id === null && previous.signature === signature);
+        countedIds.add(id);
+        countedNodes.set(post, { id, signature });
+        if (alreadyCounted) return;
+      } else {
+        if (previous?.signature === signature) return;
+        countedNodes.set(post, { id: null, signature });
+      }
+      count++;
+    }
+    async function report() {
+      if (reporting || count === savedCount || !currentContext()) return;
+      reporting = true;
+      const reportedCount = count;
+      try {
+        const result = await chrome.runtime.sendMessage({ kind: 'clearfeed:snooze-activity', count: reportedCount, savedCount });
+        if (result?.ok) savedCount = reportedCount;
+      } catch { /* Retry unacknowledged counts while this document remains active. */ }
+      finally {
+        reporting = false;
+        clearTimeout(retry);
+        if (count > savedCount && currentContext()) retry = setTimeout(report, 1000);
+      }
+    }
+    chrome.runtime.onMessage.addListener((message, sender, reply) => {
+      if (sender.id === chrome.runtime.id && message?.kind === 'clearfeed:snooze-status') reply({ count });
+    });
     let observer;
     let queued;
     function restore(post) {
@@ -171,6 +234,7 @@
       observer.disconnect();
       if (!currentContext()) {
         clearTimeout(expiration);
+        clearTimeout(retry);
         document.querySelectorAll('[data-clearfeed-snoozed]').forEach(restore);
         document.getElementById('clearfeed-snooze-topics')?.remove();
         return;
@@ -213,9 +277,11 @@
         const background = getComputedStyle(document.body || document.documentElement).backgroundColor;
         cover.style.backgroundColor = background === 'rgba(0, 0, 0, 0)' ? (matchMedia('(prefers-color-scheme: dark)').matches ? '#000' : '#fff') : background;
         post.setAttribute('data-clearfeed-snoozed', rule.id);
+        recordCover(post, signature);
         post.querySelectorAll('video').forEach(video => video.pause());
       }
-      if (state.enabled) observer.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-testid'] });
+      report();
+      if (state.enabled) observer.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-testid', 'href'] });
     }
     observer = new MutationObserver(() => { if (!queued) queued = setTimeout(scan, 100); });
     refreshPage = scan;

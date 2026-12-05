@@ -157,3 +157,10 @@ footer button:hover { background: var(--control); }
 .snooze-panel .row { padding-left:0; padding-right:0; }
 #snooze-topics { width:100%; padding:10px; border:0; border-radius:10px; background:var(--control); color:var(--accent-ink); cursor:pointer; font:600 12px system-ui; }
 .snooze-panel p { margin:8px 0 0; font-size:10px; color:var(--muted); }
+
+.snooze-counts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 12px; }
+.snooze-counts > div { display:flex; flex-direction:column; gap:3px; }
+.snooze-counts span { font-size:9px; color:var(--muted); }
+.snooze-counts output { font-size:18px; font-weight:700; letter-spacing:-.5px; color:var(--accent-ink); }
+#snooze-dialog .snooze-counts { margin:4px 0 8px; }
+#snooze-dialog .snooze-counts output { font-size:16px; }

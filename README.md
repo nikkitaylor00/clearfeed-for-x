@@ -23,7 +23,7 @@ To remove Clearfeed, click **Remove** on its Chrome card. You can then delete th
 
 ## Install on Windows
 
-1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.5.2/Clearfeed-for-X-1.5.2-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
+1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.5.3/Clearfeed-for-X-1.5.3-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
 2. Move the extracted **Clearfeed Extension** folder somewhere you’ll keep it, such as Documents.
 3. In Chrome 123 or newer, open `chrome://extensions`. Turn on **Developer mode**, click **Load unpacked**, and select the **Clearfeed Extension** folder containing `manifest.json`.
 4. Pin Clearfeed from Chrome’s Extensions menu, then open or refresh X. You can also open the **Windows Setup.txt** guide included in the ZIP.
@@ -67,3 +67,5 @@ Categories match English words and hashtags in loaded post text. They can miss r
 Click Clearfeed’s Chrome toolbar icon to open its original compact menu. **Choose topics & duration** opens a themed Snooze Topics dialog inside that menu. Closing or applying the dialog returns to the menu. Topic choices use two compact columns and follow Clearfeed’s saved System, Light or Dark appearance.
 
 The in-page **Snooze topics** and **Manage topics** buttons request the same toolbar popup. If Chrome cannot open it automatically, click Clearfeed’s toolbar icon to continue. Very long custom-topic lists can scroll within the dialog to keep every choice accessible.
+
+Snooze displays **Posts snoozed this tab** and a saved **All-time snoozed** count in the menu and topic dialog. Counts increase when a post receives a snooze cover, once per post per page load. Rescans and toggling Snooze off and on do not add the same post again. Showing a post keeps its historical count. The tab count resets on refresh, while the all-time total survives Chrome restarts. Counting starts with this update and does not reconstruct earlier snoozes.

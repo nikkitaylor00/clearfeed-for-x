@@ -51,7 +51,7 @@
       </div>
     </div>
 
-    <section class="panel snooze-panel" aria-label="Topic snoozing"><div class="row"><div class="row-text"><label for="snooze-enabled">Snooze Topics</label><small id="snooze-summary">Choose topics to snooze</small></div><input class="switch" type="checkbox" id="snooze-enabled" role="switch" disabled></div><button id="snooze-topics" type="button">Choose topics & duration</button><p>Pausing keeps your choices. Timers keep running.</p></section>
+    <section class="panel snooze-panel" aria-label="Topic snoozing"><div class="row"><div class="row-text"><label for="snooze-enabled">Snooze Topics</label><small id="snooze-summary">Choose topics to snooze</small></div><input class="switch" type="checkbox" id="snooze-enabled" role="switch" disabled></div><div class="snooze-counts"><div><span>Posts snoozed this tab</span><output id="snooze-count" aria-label="Posts snoozed this tab">—</output></div><div><span>All-time snoozed</span><output id="snooze-all-time" aria-label="All-time posts snoozed">—</output></div></div><button id="snooze-topics" type="button">Choose topics & duration</button><p>Pausing keeps your choices. Timers keep running.</p></section>
     <h2 id="preferences-title">Preferences</h2>
     <section class="panel preferences" aria-labelledby="preferences-title">
       <div class="row">
@@ -89,6 +89,7 @@
       <div><h1 id="snooze-title">Snooze Topics</h1><p>Take a break from selected topics.</p></div>
       <button id="close-snooze" type="button" aria-label="Close Snooze Topics">×</button>
     </header>
+    <div class="snooze-counts"><div><span>Posts snoozed this tab</span><output id="snooze-dialog-count" aria-label="Posts snoozed this tab">—</output></div><div><span>All-time snoozed</span><output id="snooze-dialog-all-time" aria-label="All-time posts snoozed">—</output></div></div>
     <section class="snooze-content" aria-label="Topics and duration">
       <label class="duration" for="snooze-duration">Snooze for
         <select id="snooze-duration"><option value="24">24 hours</option><option value="72">3 days</option><option value="168">7 days</option><option value="720">30 days</option><option value="forever">Until I resume</option></select>

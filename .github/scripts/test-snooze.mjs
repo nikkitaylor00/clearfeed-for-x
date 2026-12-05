@@ -7,7 +7,7 @@ ${[
   ['neutral', 'Repairing a chair in the workshop'],
   ['custom', 'Learning C++ with friends'],
   ['video', 'A beautiful morning <span data-testid="videoPlayer"></span>']
-].map(([id, text], index) => `<div data-testid="cellInnerDiv" style="position:absolute;top:${index * 240}px;width:500px;height:220px"><article id="${id}" data-testid="tweet" style="height:220px"><p data-testid="tweetText">${text}</p></article></div>`).join('')}
+].map(([id, text], index) => `<div data-testid="cellInnerDiv" style="position:absolute;top:${index * 240}px;width:500px;height:220px"><article id="${id}" data-testid="tweet" style="height:220px"><div data-testid="User-Name"><a href="/fixture/status/${1000 + index}"><time>Now</time></a></div><p data-testid="tweetText">${text}</p></article></div>`).join('')}
 </main></body></html>`;
 async function openFeed(browser) {
   const page = await browser.newPage();
@@ -42,6 +42,9 @@ async function choose(menu, ids, duration) {
   }, { ids, duration });
   await menu.waitForFunction(() => !document.querySelector('#snooze-dialog').open, poll);
 }
+async function snoozeTotal(menu, expected) {
+  await menu.waitForFunction(expected => document.querySelector('#snooze-all-time').value === String(expected) && document.querySelector('#snooze-dialog-all-time').value === String(expected), poll, expected);
+}
 async function masked(page, id, expected) {
   await page.bringToFront();
   await page.waitForFunction(({ id, expected }) => Boolean(document.getElementById(id).querySelector('.clearfeed-snooze-cover')) === expected, poll, { id, expected });
@@ -73,6 +76,10 @@ export async function testSnooze(browser, id) {
   await masked(feed, 'ai', true);
   await masked(feed, 'neutral', false);
   await masked(feed, 'video', false);
+  await snoozeTotal(menu, 2);
+  await feed.$eval('#politics', post => { const clone = post.cloneNode(true); clone.querySelector('.clearfeed-snooze-cover')?.remove(); clone.removeAttribute('data-clearfeed-snoozed'); post.replaceWith(clone); });
+  await masked(feed, 'politics', true);
+  await snoozeTotal(menu, 2);
   assert.equal(await feed.$eval('#ai [data-testid="tweetText"]', element => getComputedStyle(element).visibility), 'hidden');
   assert.deepEqual(await feed.$$eval('article', posts => posts.map(post => post.getBoundingClientRect().height)), heights);
   await feed.evaluate(() => window.scrollTo(0, 500));
@@ -88,6 +95,7 @@ export async function testSnooze(browser, id) {
   await menu.bringToFront();
   await menu.click('#snooze-enabled');
   await masked(feed, 'ai', true);
+  await snoozeTotal(menu, 2);
   await feed.$eval('#ai', post => { post.addEventListener('click', () => { post.dataset.unexpectedClick = 'true'; }); });
   await feed.$eval('#ai .clearfeed-snooze-cover button', button => button.click());
   assert.equal(await feed.$eval('#ai', post => post.dataset.unexpectedClick), undefined);
@@ -106,6 +114,7 @@ export async function testSnooze(browser, id) {
   await masked(feed, 'custom', true);
   await masked(feed, 'video', true);
   await masked(feed, 'politics', false);
+  await snoozeTotal(menu, 4);
   await openDialog(menu);
   await choose(menu, [], '24');
   await masked(feed, 'custom', false);
@@ -113,6 +122,16 @@ export async function testSnooze(browser, id) {
   await menu.evaluate(async () => chrome.storage.local.set({ clearfeedSnooze: { enabled: true, duration: '24', rules: [{ id: 'politics', label: 'Politics', until: Date.now() + 1600 }] } }));
   await masked(feed, 'politics', true);
   await masked(feed, 'politics', false);
+  await snoozeTotal(menu, 4);
+  await menu.evaluate(async () => chrome.storage.local.set({clearfeedSnooze:{enabled:true,duration:'forever',rules:[{id:'politics',label:'Politics',until:null},{id:'ai',label:'Artificial Intelligence',until:null},{id:'custom:election',label:'Election',until:null}]}}));
+  const parallel = await Promise.all([openFeed(browser), openFeed(browser)]);
+  await Promise.all(parallel.map(page => masked(page, 'ai', true)));
+  await snoozeTotal(menu, 8);
+  await parallel[0].reload();
+  await masked(parallel[0], 'ai', true);
+  await snoozeTotal(menu, 10);
+  await Promise.all(parallel.map(page => page.close()));
+  console.log('Snooze counts skip rescans, recreated posts, overlapping matches and pause/resume; concurrent tabs and page reloads save exactly once.');
   await menu.bringToFront();
   await menu.evaluate(async () => chrome.storage.local.set({ clearfeedSnooze: { enabled: false, duration: 'forever', rules: [{ id: 'custom:c++', label: 'C++', until: null }] } }));
   console.log('Snooze categories, 30-day duration, custom phrases, video detection, show-post, recycled rows, pause/resume, expiry and stable heights passed.');
@@ -121,6 +140,7 @@ export async function testSnooze(browser, id) {
 }
 export async function testRestoredSnooze(browser, id) {
   const menu = await openMenu(browser, id);
+  await snoozeTotal(menu, 10);
   assert.equal(await menu.$eval('#snooze-enabled', input => input.checked), false);
   await openDialog(menu);
   assert.ok(await menu.evaluate(() => {
@@ -131,6 +151,11 @@ export async function testRestoredSnooze(browser, id) {
   await menu.click('#snooze-enabled');
   const feed = await openFeed(browser);
   await masked(feed, 'custom', true);
+  await snoozeTotal(menu, 11);
+  const [tab] = await menu.evaluate(() => chrome.tabs.query({url:'https://x.com/home'}));
+  const status = await menu.evaluate(tabId => chrome.tabs.sendMessage(tabId, {kind:'clearfeed:snooze-status'}, {frameId:0}), tab.id);
+  assert.equal(status.count, 1);
+  console.log('Saved Snooze total survived a full Chrome restart and the new tab reports its own count.');
   assert.ok(await feed.$('#clearfeed-snooze-topics'));
   await feed.click('#clearfeed-snooze-topics');
   const route = await Promise.race([
@@ -139,6 +164,7 @@ export async function testRestoredSnooze(browser, id) {
   ]);
   const popupOpen = route === 'popup';
   if (popupOpen) {
+    await menu.waitForFunction(() => chrome.extension.getViews({type:'popup'}).some(view => view.document.querySelector('#snooze-count')?.value === '1' && view.document.querySelector('#snooze-all-time')?.value === '11'), poll);
     await menu.evaluate(() => chrome.extension.getViews({type:'popup'}).filter(view => view !== window).forEach(view => view.close()));
   } else {
     await feed.waitForFunction(() => document.querySelector('#clearfeed-snooze-topics').textContent.includes('toolbar menu'), poll);
