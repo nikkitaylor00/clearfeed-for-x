@@ -73,7 +73,9 @@ export async function testSnooze(browser, id) {
   await menu.bringToFront();
   await menu.click('#snooze-enabled');
   await masked(feed, 'ai', true);
+  await feed.$eval('#ai', post => { post.addEventListener('click', () => { post.dataset.unexpectedClick = 'true'; }); });
   await feed.$eval('#ai .clearfeed-snooze-cover button', button => button.click());
+  assert.equal(await feed.$eval('#ai', post => post.dataset.unexpectedClick), undefined);
   await masked(feed, 'ai', false);
   await feed.$eval('#ai [data-testid="tweetText"]', element => { element.textContent = 'Another AI development'; });
   await masked(feed, 'ai', true);

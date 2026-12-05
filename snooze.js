@@ -197,6 +197,7 @@
         if (!cover) {
           cover = document.createElement('div');
           cover.className = 'clearfeed-snooze-cover';
+          cover.addEventListener('click', event => event.stopPropagation());
           const label = document.createElement('span');
           const show = document.createElement('button');
           show.textContent = 'Show this post';
@@ -213,11 +214,15 @@
         const background = getComputedStyle(document.body || document.documentElement).backgroundColor;
         cover.style.backgroundColor = background === 'rgba(0, 0, 0, 0)' ? (matchMedia('(prefers-color-scheme: dark)').matches ? '#000' : '#fff') : background;
         post.setAttribute('data-clearfeed-snoozed', rule.id);
+        post.querySelectorAll('video').forEach(video => video.pause());
       }
       if (state.enabled) observer.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-testid'] });
     }
     observer = new MutationObserver(() => { if (!queued) queued = setTimeout(scan, 100); });
     refreshPage = scan;
+    document.addEventListener('play', event => {
+      if (event.target instanceof HTMLMediaElement && event.target.closest('[data-clearfeed-snoozed]')) event.target.pause();
+    }, true);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) update(state); });
     window.addEventListener('pageshow', () => update(state));
   }
