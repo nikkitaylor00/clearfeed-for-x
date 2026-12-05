@@ -8,6 +8,7 @@
   <script defer src="settings.js"></script>
   <script defer src="popup.js"></script>
   <script defer src="favorites.js"></script>
+  <script defer src="snooze.js"></script>
 </head>
 <body>
   <main class="shell" aria-label="Clearfeed for X">
@@ -49,6 +50,7 @@
       </div>
     </div>
 
+    <section class="panel snooze-panel" aria-label="Topic snoozing"><div class="row"><div class="row-text"><label for="snooze-enabled">Snooze Topics</label><small id="snooze-summary">Choose topics to snooze</small></div><input class="switch" type="checkbox" id="snooze-enabled" role="switch" disabled></div><button id="snooze-topics" type="button">Choose topics & duration</button><p>Pausing keeps your choices. Timers keep running.</p></section>
     <h2 id="preferences-title">Preferences</h2>
     <section class="panel preferences" aria-labelledby="preferences-title">
       <div class="row">

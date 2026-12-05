@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { testSnooze, testRestoredSnooze } from './test-snooze.mjs';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -184,6 +185,7 @@ try {
   await page.waitForFunction(() => !document.querySelector('#clearfeed-save-person'), poll);
   console.log('Favorites master, Spotlight and profile button switches apply immediately and preserve saved favorites.');
   console.log('Profile favorite button, favorites feed link and menu search passed.');
+  await testSnooze(browser, id);
   await browser.close();
   browser = await puppeteer.launch(launchOptions);
   assert.equal(await browser.installExtension(extension), id);
@@ -205,6 +207,7 @@ try {
   console.log('Default blue, preset and custom spotlight colors passed and persisted after restart.');
   console.log('Favorites, preferences and all-time count survived a full Chrome restart.');
   console.log('Favorites saving, topic matching, stable scrolling, removal and menu reload passed.');
+  await testRestoredSnooze(browser, id);
   console.log(`Clearfeed ${manifest.version} passed in ${await browser.version()} on ${process.platform} ${process.arch}.`);
 } finally {
   await browser.close();

@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/windows-release.yml'
       - '.github/scripts/smoke-windows.mjs'
+      - '.github/scripts/test-snooze.mjs'
       - 'scripts/package-windows.ps1'
       - 'windows/README.txt'
       - 'manifest.json'

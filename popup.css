@@ -152,3 +152,8 @@ footer button:hover { background: var(--control); }
 .favorite-switch-row label { cursor:pointer; font-weight:600; }
 .favorite-switch-row small { color:var(--muted); font-size:10px; }
 .spotlight-settings:disabled { opacity:.45; }
+
+.snooze-panel { margin-top:14px; padding:0 12px 12px; }
+.snooze-panel .row { padding-left:0; padding-right:0; }
+#snooze-topics { width:100%; padding:10px; border:0; border-radius:10px; background:var(--control); color:var(--accent-ink); cursor:pointer; font:600 12px system-ui; }
+.snooze-panel p { margin:8px 0 0; font-size:10px; color:var(--muted); }

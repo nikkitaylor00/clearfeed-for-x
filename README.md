@@ -23,7 +23,7 @@ To remove Clearfeed, click **Remove** on its Chrome card. You can then delete th
 
 ## Install on Windows
 
-1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.4.3/Clearfeed-for-X-1.4.3-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
+1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.5.0/Clearfeed-for-X-1.5.0-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
 2. Move the extracted **Clearfeed Extension** folder somewhere you’ll keep it, such as Documents.
 3. In Chrome 123 or newer, open `chrome://extensions`. Turn on **Developer mode**, click **Load unpacked**, and select the **Clearfeed Extension** folder containing `manifest.json`.
 4. Pin Clearfeed from Chrome’s Extensions menu, then open or refresh X. You can also open the **Windows Setup.txt** guide included in the ZIP.
@@ -53,3 +53,11 @@ Open the **Favorites** tab to save people by their @handle and topics by keyword
 Version 1.4.1 fixes feed jumping by retiring the in-place favorites-only filter. Use **Open favorites feed** to view your saved people and topics through X search. Favorites highlights preserve the size and position of posts in Home.
 
 Use **Favorites on X** to pause or resume all Favorites features on X. **Spotlight matching posts** and **Save button on profiles** can also be switched independently. Pausing keeps saved people, topics, colors and individual switch preferences. Ad blocking has its own control.
+
+## Snooze Topics
+
+In Controls, turn on **Snooze Topics** or open **Choose topics & duration**. Select Politics, Sports, Business & Finance, Science & Technology, Entertainment & Arts, Artificial Intelligence, Gaming, Crypto or Videos. Add your own words, phrases or hashtags. Choose 24 hours, 3 days, 7 days, 30 days or **Until I resume**, then apply. Applying a selection starts its duration from now.
+
+While enabled, a **Snooze topics** button on X opens the same popup. Matching posts receive a cover with **Show this post** and **Manage topics**. The cover preserves the original post height to keep X’s scrolling feed stable. Pausing restores posts immediately and keeps your snoozes, with timers continuing to run. Deselect topics to resume them, or deselect everything and choose **Resume all topics**. Timed snoozes expire automatically. Choices and expiry times stay saved locally through Chrome restarts.
+
+Categories match English words and hashtags in loaded post text. They can miss relevant posts or match a word used in another context. Videos detects embedded video players. Clearfeed handles these snoozes locally in Chrome.
