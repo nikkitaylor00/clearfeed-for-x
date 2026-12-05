@@ -66,38 +66,15 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
   if (change.status === 'loading') setBadge(tabId, 0);
 });
 
-// Remember popup window IDs for this browser session, including worker restarts.
-let windowOpens = Promise.resolve();
-async function openAppWindow(page, sourceTabId) {
-  if (Number.isInteger(sourceTabId)) await chrome.storage.session.set({ clearfeedSourceTab: sourceTabId });
-  const stored = await chrome.storage.session.get('clearfeedWindows');
-  const windows = stored.clearfeedWindows || {};
-  if (Number.isInteger(windows[page])) {
-    try {
-      const existing = await chrome.windows.get(windows[page]);
-      await chrome.windows.update(existing.id, { focused: true, ...(existing.state === 'minimized' ? { state: 'normal' } : {}) });
-      return;
-    } catch {
-      // The previous window was closed. Create a fresh one.
-    }
-  }
-  const created = await chrome.windows.create({ url: chrome.runtime.getURL(page), type: 'popup', width: 780, height: 820, focused: true });
-  if (!Number.isInteger(created?.id)) throw new Error('Clearfeed window could not be opened.');
-  await chrome.storage.session.set({ clearfeedWindows: { ...windows, [page]: created.id } });
-}
-function queueAppWindow(page, sourceTabId) {
-  const result = windowOpens.then(() => openAppWindow(page, sourceTabId));
-  windowOpens = result.catch(() => {});
-  return result;
-}
-chrome.action.onClicked.addListener(tab => {
-  queueAppWindow('popup.html', tab.id).catch(() => chrome.tabs.create({ url: chrome.runtime.getURL('popup.html') }));
-});
+// In-page management requests open the same toolbar menu, focused on Snooze Topics.
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || message?.kind !== 'clearfeed:open-window' ||
-      !['popup.html', 'snooze.html'].includes(message.page) ||
-      !(sender.url?.startsWith(chrome.runtime.getURL('')) || ClearfeedSettings.isX(sender.url))) return;
-  const sourceTabId = ClearfeedSettings.isX(sender.url) ? sender.tab?.id : undefined;
-  queueAppWindow(message.page, sourceTabId).then(() => reply({ ok: true }), () => reply({ ok: false }));
+  const requested = message?.kind === 'clearfeed:open-snooze' ||
+    (message?.kind === 'clearfeed:open-window' && message.page === 'snooze.html');
+  if (!requested || sender.id !== chrome.runtime.id || !ClearfeedSettings.isX(sender.url)) return;
+  (async () => {
+    await chrome.storage.session.set({ clearfeedOpenSnooze: true });
+    try { await chrome.action.openPopup({ windowId: sender.tab.windowId }); return { ok: true }; }
+    catch { return { ok: false }; } // Older Chrome can open the requested view on the next toolbar click.
+  })().then(reply, () => reply({ ok: false }));
   return true;
 });

@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clearfeed for X</title>
   <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="snooze.css">
   <script defer src="settings.js"></script>
   <script defer src="popup.js"></script>
   <script defer src="favorites.js"></script>
   <script defer src="snooze.js"></script>
 </head>
-<body class="app-window">
+<body>
   <main class="shell" aria-label="Clearfeed for X">
     <header class="masthead">
       <img class="app-icon" src="icons/clearfeed.svg" alt="" width="40" height="40">
@@ -22,30 +23,7 @@
     </header>
 
     <nav class="favorites-tabs" aria-label="Clearfeed sections"><button id="tab-controls" aria-pressed="true">Controls</button><button id="tab-favorites" aria-pressed="false">Favorites</button></nav>
-    <section id="favorites-panel" hidden>
-      <h1>Your favorites</h1>
-      <div class="favorites-layout">
-        <section class="favorites-controls" aria-label="Favorites preferences">
-          <div class="favorite-switch-row"><div><label for="favorites-enabled">Favorites on X</label><small id="favorites-state" role="status">Active on X</small></div><input class="switch" type="checkbox" id="favorites-enabled" role="switch"></div>
-          <div class="favorite-switch-row"><label for="favorite-highlight">Spotlight matching posts</label><input class="switch" type="checkbox" id="favorite-highlight" role="switch"></div>
-          <div class="favorite-switch-row"><label for="favorite-profile-buttons">Save button on profiles</label><input class="switch" type="checkbox" id="favorite-profile-buttons" role="switch"></div>
-          <fieldset class="spotlight-settings"><legend>Spotlight color</legend><div id="spotlight-colors" role="group" aria-label="Spotlight colors"></div><label class="spotlight-custom" for="spotlight-custom">Custom color<input id="spotlight-custom" type="color" value="#007aff"></label><div id="spotlight-preview">Blue spotlight</div></fieldset>
-          <p>Matching posts are highlighted in Home.</p>
-        </section>
-        <section class="favorites-library" aria-label="Saved people and topics">
-          <label for="favorite-kind">Save a</label>
-          <select id="favorite-kind"><option value="people">Person</option><option value="topics">Topic</option></select>
-          <form id="favorite-form"><label for="favorite-input">Handle, keyword, phrase or hashtag</label><div class="favorite-input-row"><input id="favorite-input" required maxlength="100" placeholder="@username or a topic"><button>Add</button></div></form>
-          <label for="favorite-search">Search favorites</label><input id="favorite-search" type="search" placeholder="Find a person or topic">
-          <h2>People</h2><ul id="favorite-people"></ul>
-          <h2>Topics</h2><ul id="favorite-topics"></ul>
-          <button id="favorite-open">Open favorites feed</button>
-          <p>Search X for posts from your saved people and topics.</p>
-          <p id="favorite-message" role="status"></p>
-        </section>
-      </div>
-    </section>
-    <div id="controls-panel">
+    <section id="favorites-panel" hidden><h1>Your favorites</h1><p>Keep people and topics close.</p><div class="favorite-switch-row"><div><label for="favorites-enabled">Favorites on X</label><small id="favorites-state" role="status">Active on X</small></div><input class="switch" type="checkbox" id="favorites-enabled" role="switch"></div><div class="favorite-switch-row"><label for="favorite-highlight">Spotlight matching posts</label><input class="switch" type="checkbox" id="favorite-highlight" role="switch"></div><div class="favorite-switch-row"><label for="favorite-profile-buttons">Save button on profiles</label><input class="switch" type="checkbox" id="favorite-profile-buttons" role="switch"></div><label for="favorite-kind">Save a</label><select id="favorite-kind"><option value="people">Person</option><option value="topics">Topic</option></select><form id="favorite-form"><label for="favorite-input">Handle, keyword, phrase or hashtag</label><div class="favorite-input-row"><input id="favorite-input" required maxlength="100" placeholder="@username or a topic"><button>Add</button></div></form><label for="favorite-search">Search favorites</label><input id="favorite-search" type="search" placeholder="Find a person or topic"><h2>People</h2><ul id="favorite-people"></ul><h2>Topics</h2><ul id="favorite-topics"></ul><fieldset class="spotlight-settings"><legend>Spotlight color</legend><div id="spotlight-colors" role="group" aria-label="Spotlight colors"></div><label class="spotlight-custom" for="spotlight-custom">Custom color<input id="spotlight-custom" type="color" value="#007aff"></label><div id="spotlight-preview">Blue spotlight</div></fieldset><p>Matching posts are highlighted in Home. Open your favorites feed to see posts from saved people and topics.</p><button id="favorite-open">Open favorites feed</button><p id="favorite-message" role="status"></p></section>
     <section class="hero" aria-labelledby="hero-title">
       <img class="hero-art" src="icons/hero.svg" alt="">
       <div class="hero-copy">
@@ -98,7 +76,6 @@
       </div>
     </section>
 
-    </div>
     <p id="error" role="alert" hidden></p>
     <footer>
       <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg> Stays on this device</span>
@@ -106,5 +83,25 @@
       <button id="open-x" type="button">Open X <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6m-8 0h8v8"/></svg></button>
     </footer>
   </main>
+<dialog id="snooze-dialog" aria-labelledby="snooze-title">
+    <header class="snooze-header">
+      <img src="icons/clearfeed.svg" alt="" width="40" height="40">
+      <div><h1 id="snooze-title">Snooze Topics</h1><p>Take a break from selected topics.</p></div>
+      <button id="close-snooze" type="button" aria-label="Close Snooze Topics">×</button>
+    </header>
+    <section class="snooze-content" aria-label="Topics and duration">
+      <label class="duration" for="snooze-duration">Snooze for
+        <select id="snooze-duration"><option value="24">24 hours</option><option value="72">3 days</option><option value="168">7 days</option><option value="720">30 days</option><option value="forever">Until I resume</option></select>
+      </label>
+      <div id="topic-list"></div>
+      <form id="custom-topic-form">
+        <label for="custom-topic">Custom topic</label>
+        <div class="custom-row"><input id="custom-topic" maxlength="80" placeholder="A word, phrase or #hashtag" required><button>Add</button></div>
+      </form>
+      <p class="hint">Matches words and hashtags in loaded posts. Categories use English keywords and may miss some posts. Videos matches video players.</p>
+    </section>
+    <div class="snooze-footer"><p id="snooze-error" role="alert" hidden></p><button id="apply-snooze" class="primary">Snooze topics</button></div>
+
+</dialog>
 </body>
 </html>

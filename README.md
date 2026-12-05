@@ -23,7 +23,7 @@ To remove Clearfeed, click **Remove** on its Chrome card. You can then delete th
 
 ## Install on Windows
 
-1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.5.1/Clearfeed-for-X-1.5.1-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
+1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.5.2/Clearfeed-for-X-1.5.2-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
 2. Move the extracted **Clearfeed Extension** folder somewhere you’ll keep it, such as Documents.
 3. In Chrome 123 or newer, open `chrome://extensions`. Turn on **Developer mode**, click **Load unpacked**, and select the **Clearfeed Extension** folder containing `manifest.json`.
 4. Pin Clearfeed from Chrome’s Extensions menu, then open or refresh X. You can also open the **Windows Setup.txt** guide included in the ZIP.
@@ -62,6 +62,8 @@ While enabled, a **Snooze topics** button on X opens the same popup. Matching po
 
 Categories match English words and hashtags in loaded post text. They can miss relevant posts or match a word used in another context. Videos detects embedded video players. Clearfeed handles these snoozes locally in Chrome.
 
-## App windows
+## Extension menu
 
-Clicking Clearfeed’s Chrome toolbar icon opens a standalone app window. **Choose topics & duration**, **Manage topics** and the in-page **Snooze topics** button open a separate Snooze Topics window. Both use the app’s saved System, Light or Dark appearance and matching accent colors. Topic choices use a two-column layout in the window. Reopening a window focuses the existing copy. Small screens or long custom-topic lists use normal page scrolling.
+Click Clearfeed’s Chrome toolbar icon to open its original compact menu. **Choose topics & duration** opens a themed Snooze Topics dialog inside that menu. Closing or applying the dialog returns to the menu. Topic choices use two compact columns and follow Clearfeed’s saved System, Light or Dark appearance.
+
+The in-page **Snooze topics** and **Manage topics** buttons request the same toolbar popup. If Chrome cannot open it automatically, click Clearfeed’s toolbar icon to continue. Very long custom-topic lists can scroll within the dialog to keep every choice accessible.

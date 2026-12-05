@@ -25,7 +25,8 @@
   let expiration;
   let refreshPage = () => {};
   let refreshMenu = () => {};
-  const topicWindow = location.protocol === 'chrome-extension:' && location.pathname === '/snooze.html';
+  const dialog = document.getElementById('snooze-dialog');
+  let requested = false;
   let draft = [];
   let dirty = false;
   const menu = location.protocol === 'chrome-extension:';
@@ -54,7 +55,8 @@
     if (next.length) expiration = setTimeout(() => update(state), Math.min(Math.max(1, Math.min(...next) - Date.now() + 20), 86400000));
     refreshPage();
     refreshMenu();
-    if (topicWindow && !dirty) renderChoices();
+    if (dialog?.open && !dirty) renderChoices();
+    if (menu && requested && ready) { requested = false; chrome.storage.session.remove('clearfeedOpenSnooze').catch(() => {}); openTopics(); }
   }
   function renderChoices() {
     draft = categories.map(([id, label]) => ({ id, label }));
@@ -93,15 +95,24 @@
   }
   async function openTopics() {
     if (!ready || !currentContext()) return;
+    if (menu) {
+      dirty = false;
+      renderChoices();
+      document.getElementById('snooze-error').hidden = true;
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
     try {
-      const result = await chrome.runtime.sendMessage({ kind: 'clearfeed:open-window', page: 'snooze.html' });
-      if (!result?.ok && menu) document.getElementById('snooze-summary').textContent = 'Could not open Snooze Topics. Try again.';
+      const result = await chrome.runtime.sendMessage({ kind: 'clearfeed:open-snooze' });
+      const launcher = document.getElementById('clearfeed-snooze-topics');
+      if (launcher) launcher.textContent = result?.ok ? 'Snooze topics' : 'Open topics in Clearfeed’s toolbar menu';
     } catch {
-      if (menu) document.getElementById('snooze-summary').textContent = 'Refresh Clearfeed to open Snooze Topics.';
+      const launcher = document.getElementById('clearfeed-snooze-topics');
+      if (launcher) launcher.textContent = 'Refresh X to manage snoozes';
     }
   }
-  if (topicWindow) {
-    document.querySelector('#close-snooze').onclick = () => window.close();
+  if (menu) {
+    document.querySelector('#close-snooze').onclick = () => dialog.close();
     document.querySelector('#snooze-duration').onchange = () => { dirty = true; };
     document.querySelector('#custom-topic-form').onsubmit = event => {
       event.preventDefault();
@@ -127,12 +138,12 @@
         const selected = new Set([...document.querySelectorAll('[data-topic]:checked')].map(toggle => toggle.dataset.topic));
         const rules = draft.filter(item => selected.has(item.id)).map(item => ({ ...item, until }));
         await save({ enabled: rules.length > 0, duration, rules });
-        window.close();
+        dialog.close();
       } catch { error.textContent = 'Could not save snoozes. Refresh X or reopen Clearfeed and try again.'; error.hidden = false; }
       finally { button.disabled = false; }
     };
   }
-  if (menu && !topicWindow) {
+  if (menu) {
     const toggle = document.getElementById('snooze-enabled');
     const summary = document.getElementById('snooze-summary');
     document.getElementById('snooze-topics').onclick = openTopics;
@@ -214,9 +225,23 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) update(state); });
     window.addEventListener('pageshow', () => update(state));
   }
+  if (menu) {
+    const consumeRequest = async () => {
+      if (!chrome.extension.getViews({type:'popup'}).includes(window)) return;
+      const stored = await chrome.storage.session.get('clearfeedOpenSnooze');
+      if (stored.clearfeedOpenSnooze) {
+        requested = true;
+        if (ready) { requested = false; await chrome.storage.session.remove('clearfeedOpenSnooze'); openTopics(); }
+      }
+    };
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'session' && changes.clearfeedOpenSnooze?.newValue) consumeRequest().catch(() => {});
+    });
+    consumeRequest().catch(() => {});
+  }
   if (menu) ClearfeedSettings.watch(values => { document.documentElement.dataset.theme = values.theme; }, () => {});
   ClearfeedSettings.watch(values => update(values[key]), () => {
-    const error = document.getElementById(topicWindow ? 'snooze-error' : 'snooze-summary');
+    const error = document.getElementById('snooze-summary');
     if (menu && error) { error.hidden = false; error.textContent = 'Could not load snoozes. Reopen Clearfeed to retry.'; }
   }, { [key]: defaults });
 })();
