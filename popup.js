@@ -70,8 +70,15 @@
   });
 
   async function connect() {
+    checking = true;
+    activity = undefined;
     try {
-      [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const remembered = (await chrome.storage.session.get('clearfeedSourceTab')).clearfeedSourceTab;
+      try { tab = Number.isInteger(remembered) ? await chrome.tabs.get(remembered) : undefined; } catch { tab = undefined; }
+      if (!tab) {
+        const active = await chrome.tabs.query({ active: true, windowType: 'normal' });
+        tab = active.find(candidate => ClearfeedSettings.isX(candidate.url));
+      }
       if (ClearfeedSettings.isX(tab?.url)) {
         const response = await chrome.tabs.sendMessage(tab.id, { kind: 'clearfeed:status' }, { frameId: 0 });
         if (Number.isSafeInteger(response?.count)) activity = Math.max(response.count, activity ?? 0);
@@ -99,6 +106,9 @@
     } catch {
       showError('Could not open setup help. Please try again.');
     }
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'session' && changes.clearfeedSourceTab) connect();
   });
   connect();
 })();

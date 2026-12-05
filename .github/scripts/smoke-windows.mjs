@@ -11,7 +11,7 @@ const requireTools = createRequire(path.join(process.env.CLEARFEED_TEST_TOOLS, '
 const { default: puppeteer } = await import(pathToFileURL(requireTools.resolve('puppeteer')).href);
 const extension = path.join(testRoot, 'Clearfeed Extension');
 const manifest = JSON.parse(await readFile(path.join(extension, 'manifest.json'), 'utf8'));
-const launchOptions = { headless: true, pipe: true, enableExtensions: true, protocolTimeout: 20000, userDataDir: path.join(testRoot, 'test-browser-profile') };
+const launchOptions = { headless: true, defaultViewport: null, args: ['--window-size=1200,1000'], pipe: true, enableExtensions: true, protocolTimeout: 20000, userDataDir: path.join(testRoot, 'test-browser-profile') };
 let browser = await puppeteer.launch(launchOptions);
 
 const home = 'https://x.com/home';

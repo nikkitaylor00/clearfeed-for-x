@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clearfeed for X",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Hide promoted posts on X, with a quieter feed and simple controls.",
   "minimum_chrome_version": "123",
   "permissions": [
@@ -19,7 +19,6 @@
   },
   "action": {
     "default_title": "Clearfeed for X",
-    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"
@@ -48,17 +47,6 @@
         "snooze.js"
       ],
       "run_at": "document_start"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "snooze.css"
-      ],
-      "matches": [
-        "https://x.com/*",
-        "https://www.x.com/*"
-      ]
     }
   ]
 }

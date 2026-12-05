@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snooze Topics · Clearfeed</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="snooze.css">
+  <script defer src="settings.js"></script>
+  <script defer src="snooze.js"></script>
+</head>
+<body class="snooze-window">
+  <main class="snooze-card" aria-labelledby="snooze-title">
+    <header class="snooze-header">
+      <img src="icons/clearfeed.svg" alt="" width="40" height="40">
+      <div><h1 id="snooze-title">Snooze Topics</h1><p>Take a break from selected topics.</p></div>
+      <button id="close-snooze" type="button" aria-label="Close Snooze Topics">×</button>
+    </header>
+    <section class="snooze-content" aria-label="Topics and duration">
+      <label class="duration" for="snooze-duration">Snooze for
+        <select id="snooze-duration"><option value="24">24 hours</option><option value="72">3 days</option><option value="168">7 days</option><option value="720">30 days</option><option value="forever">Until I resume</option></select>
+      </label>
+      <div id="topic-list"></div>
+      <form id="custom-topic-form">
+        <label for="custom-topic">Custom topic</label>
+        <div class="custom-row"><input id="custom-topic" maxlength="80" placeholder="A word, phrase or #hashtag" required><button>Add</button></div>
+      </form>
+      <p class="hint">Matches words and hashtags in loaded posts. Categories use English keywords and may miss some posts. Videos matches video players.</p>
+    </section>
+    <div class="snooze-footer"><p id="snooze-error" role="alert" hidden></p><button id="apply-snooze" class="primary">Snooze topics</button></div>
+  </main>
+</body>
+</html>

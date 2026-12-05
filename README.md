@@ -23,7 +23,7 @@ To remove Clearfeed, click **Remove** on its Chrome card. You can then delete th
 
 ## Install on Windows
 
-1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.5.0/Clearfeed-for-X-1.5.0-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
+1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.5.1/Clearfeed-for-X-1.5.1-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
 2. Move the extracted **Clearfeed Extension** folder somewhere you’ll keep it, such as Documents.
 3. In Chrome 123 or newer, open `chrome://extensions`. Turn on **Developer mode**, click **Load unpacked**, and select the **Clearfeed Extension** folder containing `manifest.json`.
 4. Pin Clearfeed from Chrome’s Extensions menu, then open or refresh X. You can also open the **Windows Setup.txt** guide included in the ZIP.
@@ -61,3 +61,7 @@ In Controls, turn on **Snooze Topics** or open **Choose topics & duration**. Sel
 While enabled, a **Snooze topics** button on X opens the same popup. Matching posts receive a cover with **Show this post** and **Manage topics**. The cover preserves the original post height to keep X’s scrolling feed stable. Pausing restores posts immediately and keeps your snoozes, with timers continuing to run. Deselect topics to resume them, or deselect everything and choose **Resume all topics**. Timed snoozes expire automatically. Choices and expiry times stay saved locally through Chrome restarts.
 
 Categories match English words and hashtags in loaded post text. They can miss relevant posts or match a word used in another context. Videos detects embedded video players. Clearfeed handles these snoozes locally in Chrome.
+
+## App windows
+
+Clicking Clearfeed’s Chrome toolbar icon opens a standalone app window. **Choose topics & duration**, **Manage topics** and the in-page **Snooze topics** button open a separate Snooze Topics window. Both use the app’s saved System, Light or Dark appearance and matching accent colors. Topic choices use a two-column layout in the window. Reopening a window focuses the existing copy. Small screens or long custom-topic lists use normal page scrolling.

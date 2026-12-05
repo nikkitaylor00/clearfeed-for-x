@@ -25,8 +25,7 @@
   let expiration;
   let refreshPage = () => {};
   let refreshMenu = () => {};
-  let dialog;
-  let shadow;
+  const topicWindow = location.protocol === 'chrome-extension:' && location.pathname === '/snooze.html';
   let draft = [];
   let dirty = false;
   const menu = location.protocol === 'chrome-extension:';
@@ -55,16 +54,16 @@
     if (next.length) expiration = setTimeout(() => update(state), Math.min(Math.max(1, Math.min(...next) - Date.now() + 20), 86400000));
     refreshPage();
     refreshMenu();
-    if (dialog?.open && !dirty) renderChoices();
+    if (topicWindow && !dirty) renderChoices();
   }
   function renderChoices() {
     draft = categories.map(([id, label]) => ({ id, label }));
     for (const rule of state.rules) if (rule.id.startsWith('custom:')) draft.push({ id: rule.id, label: rule.label });
     const selected = new Set(activeRules().map(rule => rule.id));
-    const list = shadow.querySelector('#topic-list');
+    const list = document.querySelector('#topic-list');
     list.replaceChildren();
     for (const item of draft) addChoice(item, selected.has(item.id));
-    shadow.querySelector('#snooze-duration').value = ['24', '72', '168', '720', 'forever'].includes(state.duration) ? state.duration : '24';
+    document.querySelector('#snooze-duration').value = ['24', '72', '168', '720', 'forever'].includes(state.duration) ? state.duration : '24';
     updateSubmit();
   }
   function addChoice(item, checked) {
@@ -86,64 +85,54 @@
     toggle.setAttribute('aria-label', item.label);
     toggle.onchange = () => { dirty = true; updateSubmit(); };
     row.append(text, toggle);
-    shadow.querySelector('#topic-list').append(row);
+    document.querySelector('#topic-list').append(row);
   }
   function updateSubmit() {
-    const count = shadow.querySelectorAll('[data-topic]:checked').length;
-    shadow.querySelector('#apply-snooze').textContent = count ? `Snooze ${count} topic${count === 1 ? '' : 's'}` : 'Resume all topics';
+    const count = document.querySelectorAll('[data-topic]:checked').length;
+    document.querySelector('#apply-snooze').textContent = count ? `Snooze ${count} topic${count === 1 ? '' : 's'}` : 'Resume all topics';
   }
-  function openTopics() {
+  async function openTopics() {
     if (!ready || !currentContext()) return;
-    if (!dialog) {
-      const host = document.createElement('div');
-      host.id = 'clearfeed-topics-dialog';
-      shadow = host.attachShadow({ mode: 'open' });
-      const sheet = document.createElement('link');
-      sheet.rel = 'stylesheet';
-      sheet.href = chrome.runtime.getURL('snooze.css');
-      shadow.append(sheet);
-      dialog = document.createElement('dialog');
-      dialog.setAttribute('aria-labelledby', 'snooze-title');
-      dialog.innerHTML = `<header><div><h1 id="snooze-title">Snooze Topics</h1><p>Take a break from selected topics.</p></div><button id="close-snooze" aria-label="Close Snooze Topics">×</button></header><div class="body"><label class="duration" for="snooze-duration">Snooze for<select id="snooze-duration"><option value="24">24 hours</option><option value="72">3 days</option><option value="168">7 days</option><option value="720">30 days</option><option value="forever">Until I resume</option></select></label><div id="topic-list"></div><form id="custom-topic-form"><label for="custom-topic">Custom topic</label><div class="custom-row"><input id="custom-topic" maxlength="80" placeholder="A word, phrase or #hashtag" required><button>Add</button></div></form><p class="hint">Matches words and hashtags in loaded posts. Categories use English keywords and may miss some posts. Videos matches video players.</p></div><footer><p id="snooze-error" role="alert" hidden></p><button id="apply-snooze" class="primary">Snooze topics</button></footer>`;
-      shadow.append(dialog);
-      document.documentElement.append(host);
-      shadow.querySelector('#close-snooze').onclick = () => dialog.close();
-      shadow.querySelector('#snooze-duration').onchange = () => { dirty = true; };
-      shadow.querySelector('#custom-topic-form').onsubmit = event => {
-        event.preventDefault();
-        const input = shadow.querySelector('#custom-topic');
-        const label = input.value.normalize('NFKC').trim();
-        if (!label) return;
-        const id = 'custom:' + normalize(label);
-        const existing = [...shadow.querySelectorAll('[data-topic]')].find(toggle => toggle.dataset.topic === id);
-        if (existing) existing.checked = true;
-        else { const item = { id, label }; draft.push(item); addChoice(item, true); }
-        input.value = '';
-        dirty = true;
-        updateSubmit();
-      };
-      shadow.querySelector('#apply-snooze').onclick = async () => {
-        const button = shadow.querySelector('#apply-snooze');
-        button.disabled = true;
-        const error = shadow.querySelector('#snooze-error');
-        error.hidden = true;
-        try {
-          const duration = shadow.querySelector('#snooze-duration').value;
-          const until = duration === 'forever' ? null : Date.now() + Number(duration) * 3600000;
-          const selected = new Set([...shadow.querySelectorAll('[data-topic]:checked')].map(toggle => toggle.dataset.topic));
-          const rules = draft.filter(item => selected.has(item.id)).map(item => ({ ...item, until }));
-          await save({ enabled: rules.length > 0, duration, rules });
-          dialog.close();
-        } catch { error.textContent = 'Could not save snoozes. Refresh X or reopen Clearfeed and try again.'; error.hidden = false; }
-        finally { button.disabled = false; }
-      };
+    try {
+      const result = await chrome.runtime.sendMessage({ kind: 'clearfeed:open-window', page: 'snooze.html' });
+      if (!result?.ok && menu) document.getElementById('snooze-summary').textContent = 'Could not open Snooze Topics. Try again.';
+    } catch {
+      if (menu) document.getElementById('snooze-summary').textContent = 'Refresh Clearfeed to open Snooze Topics.';
     }
-    dirty = false;
-    renderChoices();
-    shadow.querySelector('#snooze-error').hidden = true;
-    if (!dialog.open) dialog.showModal();
   }
-  if (menu) {
+  if (topicWindow) {
+    document.querySelector('#close-snooze').onclick = () => window.close();
+    document.querySelector('#snooze-duration').onchange = () => { dirty = true; };
+    document.querySelector('#custom-topic-form').onsubmit = event => {
+      event.preventDefault();
+      const input = document.querySelector('#custom-topic');
+      const label = input.value.normalize('NFKC').trim();
+      if (!label) return;
+      const id = 'custom:' + normalize(label);
+      const existing = [...document.querySelectorAll('[data-topic]')].find(toggle => toggle.dataset.topic === id);
+      if (existing) existing.checked = true;
+      else { const item = { id, label }; draft.push(item); addChoice(item, true); }
+      input.value = '';
+      dirty = true;
+      updateSubmit();
+    };
+    document.querySelector('#apply-snooze').onclick = async () => {
+      const button = document.querySelector('#apply-snooze');
+      button.disabled = true;
+      const error = document.querySelector('#snooze-error');
+      error.hidden = true;
+      try {
+        const duration = document.querySelector('#snooze-duration').value;
+        const until = duration === 'forever' ? null : Date.now() + Number(duration) * 3600000;
+        const selected = new Set([...document.querySelectorAll('[data-topic]:checked')].map(toggle => toggle.dataset.topic));
+        const rules = draft.filter(item => selected.has(item.id)).map(item => ({ ...item, until }));
+        await save({ enabled: rules.length > 0, duration, rules });
+        window.close();
+      } catch { error.textContent = 'Could not save snoozes. Refresh X or reopen Clearfeed and try again.'; error.hidden = false; }
+      finally { button.disabled = false; }
+    };
+  }
+  if (menu && !topicWindow) {
     const toggle = document.getElementById('snooze-enabled');
     const summary = document.getElementById('snooze-summary');
     document.getElementById('snooze-topics').onclick = openTopics;
@@ -158,7 +147,7 @@
       try { await save({ enabled: toggle.checked }); }
       catch { refreshMenu(); summary.textContent = 'Could not save. Try reopening Clearfeed.'; }
     };
-  } else {
+  } else if (!menu) {
     const revealed = new WeakMap();
     let observer;
     let queued;
@@ -173,7 +162,6 @@
         clearTimeout(expiration);
         document.querySelectorAll('[data-clearfeed-snoozed]').forEach(restore);
         document.getElementById('clearfeed-snooze-topics')?.remove();
-        dialog?.close();
         return;
       }
       const rules = state.enabled ? activeRules() : [];
@@ -226,7 +214,9 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) update(state); });
     window.addEventListener('pageshow', () => update(state));
   }
+  if (menu) ClearfeedSettings.watch(values => { document.documentElement.dataset.theme = values.theme; }, () => {});
   ClearfeedSettings.watch(values => update(values[key]), () => {
-    if (menu) document.getElementById('snooze-summary').textContent = 'Could not load snoozes. Reopen Clearfeed to retry.';
+    const error = document.getElementById(topicWindow ? 'snooze-error' : 'snooze-summary');
+    if (menu && error) { error.hidden = false; error.textContent = 'Could not load snoozes. Reopen Clearfeed to retry.'; }
   }, { [key]: defaults });
 })();
