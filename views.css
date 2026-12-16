@@ -20,12 +20,12 @@
 /* CSS reserves space as X creates each row, before our deferred scan runs. */
 html[data-clearfeed-view-layout="feed"] article[data-testid="tweet"]:has([data-testid="User-Name"] time[datetime]):not(:has(a[href$="/analytics"])) [role="group"]:has([data-testid="reply"]) {
   position: relative !important;
-  margin-top: 36px !important;
+  margin-top: 56px !important;
 }
 [data-clearfeed-view-row] { position: relative !important; }
 .clearfeed-view-line {
   position: absolute;
-  top: -28px;
+  top: -46px;
   left: 0;
   right: 0;
   height: 20px;
@@ -33,10 +33,11 @@ html[data-clearfeed-view-layout="feed"] article[data-testid="tweet"]:has([data-t
   align-items: center;
   white-space: nowrap;
   overflow: hidden;
-  font: 400 13px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 400 15px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: inherit;
 }
-.clearfeed-view-line > time { opacity: .75; }
+.clearfeed-view-line > time { opacity: 1; }
 .clearfeed-view-line .clearfeed-views { display: inline; flex: 0 1 auto; max-width: none; font: inherit; opacity: 1; }
-.clearfeed-view-line .clearfeed-views > span { opacity: .75; }
-.clearfeed-view-line strong { font-weight: 600; }
+.clearfeed-view-line .clearfeed-views > span { opacity: 1; }
+.clearfeed-view-line strong { font-weight: 600; color: var(--clearfeed-views-foreground, inherit); }
+[data-clearfeed-view-row]::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); pointer-events: none; }

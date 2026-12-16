@@ -48,6 +48,9 @@
       group.dataset.clearfeedViewRow = '';
       group.append(line);
     }
+    // Match X's current light/dark text colors without changing its theme.
+    line.style.color = getComputedStyle(timestamp(post).closest('a')).color;
+    line.style.setProperty('--clearfeed-views-foreground', getComputedStyle(post.querySelector('[data-testid="tweetText"]') ?? post).color);
     const time = line.firstElementChild;
     if (time.dateTime !== source) {
       time.dateTime = source;
@@ -98,7 +101,7 @@
       if (badge.title !== label) {
         badge.title = label;
         badge.setAttribute('aria-label', label);
-        (layout.metadata ? badge.querySelector('strong') : badge.lastElementChild).textContent = compact.format(count);
+        (layout.metadata ? badge.querySelector('strong') : badge.lastElementChild).textContent = layout.metadata && count < 10000n ? exact.format(count) : compact.format(count);
       }
     }
   });
