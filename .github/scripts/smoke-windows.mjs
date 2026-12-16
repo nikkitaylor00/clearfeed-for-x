@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { testViews } from './test-views.mjs';
 import { testSnooze, testRestoredSnooze } from './test-snooze.mjs';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
@@ -74,6 +75,7 @@ try {
   await page.bringToFront();
   await checkFeed(page, true);
   console.log('The menu can pause and resume blocking.');
+  await testViews(browser, menu);
 
   await page.reload({ waitUntil: 'load' });
   await checkFeed(page, true);

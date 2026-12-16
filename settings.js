@@ -4,7 +4,7 @@ const CLEARFEED_ACTIVITY_KEY = 'clearfeedActivity';
 const CLEARFEED_SNOOZE_ACTIVITY_KEY = 'clearfeedSnoozeActivity';
 
 const ClearfeedSettings = Object.freeze({
-  defaults: Object.freeze({ enabled: true, trends: true, suggestions: false, badge: true, theme: 'system' }),
+  defaults: Object.freeze({ enabled: true, trends: true, suggestions: false, views: true, badge: true, theme: 'system' }),
 
   isX(url) {
     try {

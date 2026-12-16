@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clearfeed for X",
-  "version": "1.5.3",
+  "version": "1.6.0",
   "description": "Hide promoted posts on X, with a quieter feed and simple controls.",
   "minimum_chrome_version": "123",
   "permissions": [
@@ -39,14 +39,27 @@
         "https://www.x.com/*"
       ],
       "css": [
-        "feed.css"
+        "feed.css",
+        "views.css"
       ],
       "js": [
         "settings.js",
         "feed.js",
         "favorites.js",
-        "snooze.js"
+        "snooze.js",
+        "views.js"
       ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://www.x.com/*"
+      ],
+      "js": [
+        "views-reader.js"
+      ],
+      "world": "MAIN",
       "run_at": "document_start"
     }
   ]
