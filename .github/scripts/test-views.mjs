@@ -27,7 +27,6 @@ export async function testViews(browser, menu) {
   assert.ok(await page.evaluate(() => !window.getterCalled));
   const geometry = first.rows.map(({id, height}) => ({id, height}));
   await page.evaluate(() => scrollTo(0, 800));
-  const before = await snapshot();
 
   async function toggle(value) {
     await menu.bringToFront();
@@ -42,6 +41,20 @@ export async function testViews(browser, menu) {
   assert.deepEqual((await snapshot()).rows.map(({id, height}) => ({id, height})), geometry);
   // Manually changing layout settings may adjust scroll; count updates do not.
   assert.ok(await page.$eval('#normal [data-clearfeed-view-line] time', n => n.textContent.includes('2026')));
+
+  // New virtual rows reserve the date line before the asynchronous count reply.
+  const inserted = await page.evaluate(() => {
+    const row = document.querySelector('#normal').cloneNode(true);
+    row.id = 'late';
+    row.querySelector('[data-clearfeed-view-line]')?.remove();
+    row.querySelector('a').href = '/person/status/300';
+    row.__reactProps$fixture = { tweet: { rest_id: '300', views: { count: '92' } } };
+    document.body.append(row);
+    return { height: row.getBoundingClientRect().height, scroll: scrollY };
+  });
+  await page.waitForFunction(() => document.querySelector('#late [data-clearfeed-views]')?.title.startsWith('92 views'), poll);
+  assert.equal(await page.$eval('#late', n => n.getBoundingClientRect().height), inserted.height);
+  assert.equal((await snapshot()).scroll, inserted.scroll);
 
   // Reused virtual row: old ID and count must disappear immediately, even if
   // the new tweet's props have not arrived yet. Never borrow a quoted count.

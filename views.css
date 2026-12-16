@@ -17,7 +17,12 @@
 .clearfeed-views svg { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .clearfeed-views > span { overflow: hidden; text-overflow: ellipsis; }
 /* Reserve the date line before the count arrives; later updates never resize it. */
-[data-clearfeed-view-row] { position: relative !important; margin-top: 36px !important; }
+/* CSS reserves space as X creates each row, before our deferred scan runs. */
+html[data-clearfeed-view-layout="feed"] article[data-testid="tweet"]:has([data-testid="User-Name"] time[datetime]):not(:has(a[href$="/analytics"])) [role="group"]:has([data-testid="reply"]) {
+  position: relative !important;
+  margin-top: 36px !important;
+}
+[data-clearfeed-view-row] { position: relative !important; }
 .clearfeed-view-line {
   position: absolute;
   top: -28px;

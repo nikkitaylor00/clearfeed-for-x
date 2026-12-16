@@ -58,6 +58,7 @@
   function scan() {
     scheduled = undefined;
     if (stopped) return;
+    document.documentElement?.setAttribute('data-clearfeed-view-layout', enabled ? (/\/status\/\d+/.test(location.pathname) ? 'replies' : 'feed') : 'off');
     const ids = [];
     for (const post of Array.from(document.querySelectorAll('article[data-testid="tweet"]')).slice(0, 100)) {
       const id = idOf(post);
@@ -115,6 +116,7 @@
     clearInterval(timer);
     clearTimeout(scheduled);
     observer.disconnect();
+    document.documentElement?.removeAttribute('data-clearfeed-view-layout');
     document.querySelectorAll('article[data-testid="tweet"]').forEach(clean);
   });
 })();
