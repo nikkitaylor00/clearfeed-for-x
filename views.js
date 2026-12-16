@@ -9,12 +9,51 @@
   const origin = location.origin;
   const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
   const exact = new Intl.NumberFormat();
+  const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const calendar = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12m7 8V4m7 16V8"/></svg>';
+  function timestamp(post) {
+    return post.querySelector('[data-testid="User-Name"] a[href*="/status/"] time');
+  }
   function idOf(post) {
-    return post.querySelector('[data-testid="User-Name"] a[href*="/status/"] time')?.closest('a')?.getAttribute('href')?.match(/\/status\/(\d+)/)?.[1];
+    return timestamp(post)?.closest('a')?.getAttribute('href')?.match(/\/status\/(\d+)/)?.[1];
   }
   function nativeCount(post) {
     return !!post.querySelector('a[href$="/analytics"]');
+  }
+  function clean(post) {
+    post.querySelector('[data-clearfeed-view-line]')?.remove();
+    post.querySelector(selector)?.remove();
+    post.querySelector('[data-clearfeed-view-row]')?.removeAttribute('data-clearfeed-view-row');
+  }
+  function prepare(post, id) {
+    const group = post.querySelector('[role="group"]:has([data-testid="reply"])');
+    if (!group) return;
+    const source = timestamp(post)?.getAttribute('datetime');
+    const date = source ? new Date(source) : undefined;
+    const metadata = !/\/status\/\d+/.test(location.pathname) && date && Number.isFinite(date.getTime());
+    const old = post.querySelector('[data-clearfeed-view-line]');
+    if (!metadata) {
+      if (old) clean(post);
+      return { group, target: group, metadata: false };
+    }
+    if (post.querySelector(`${selector}:not([data-clearfeed-view-line] ${selector})`)) clean(post);
+    let line = post.querySelector('[data-clearfeed-view-line]');
+    if (!line) {
+      line = document.createElement('span');
+      line.dataset.clearfeedViewLine = id;
+      line.className = 'clearfeed-view-line';
+      const time = document.createElement('time');
+      line.append(time);
+      group.dataset.clearfeedViewRow = '';
+      group.append(line);
+    }
+    const time = line.firstElementChild;
+    if (time.dateTime !== source) {
+      time.dateTime = source;
+      time.textContent = `${clock.format(date)} · ${calendar.format(date)}`;
+    }
+    return { group, target: line, metadata: true };
   }
   function scan() {
     scheduled = undefined;
@@ -22,10 +61,12 @@
     const ids = [];
     for (const post of Array.from(document.querySelectorAll('article[data-testid="tweet"]')).slice(0, 100)) {
       const id = idOf(post);
-      const badge = post.querySelector(selector);
+      const existing = post.querySelector(selector)?.dataset.clearfeedViews ?? post.querySelector('[data-clearfeed-view-line]')?.dataset.clearfeedViewLine;
       const detail = location.pathname.match(/\/status\/(\d+)/)?.[1] === id;
-      if (badge && (!enabled || !id || badge.dataset.clearfeedViews !== id || nativeCount(post) || detail)) badge.remove();
-      if (enabled && id && !detail && !nativeCount(post)) ids.push(id);
+      if (!enabled || !id || nativeCount(post) || detail) { clean(post); continue; }
+      if (existing && existing !== id) clean(post);
+      prepare(post, id);
+      ids.push(id);
     }
     pending = new Set(ids);
     if (ids.length) window.postMessage({ kind: 'clearfeed:read-views', ids }, origin);
@@ -41,37 +82,39 @@
     for (const post of document.querySelectorAll('article[data-testid="tweet"]')) {
       const id = idOf(post);
       if (!counts.has(id) || nativeCount(post) || location.pathname.match(/\/status\/(\d+)/)?.[1] === id) continue;
-      const group = post.querySelector('[role="group"]:has([data-testid="reply"])');
-      if (!group) continue;
+      const layout = prepare(post, id);
+      if (!layout) continue;
       let badge = post.querySelector(selector);
       if (!badge) {
         badge = document.createElement('span');
         badge.dataset.clearfeedViews = id;
         badge.className = 'clearfeed-views';
-        badge.innerHTML = icon + '<span></span>';
-        group.append(badge);
+        badge.innerHTML = layout.metadata ? '<span aria-hidden="true"> · </span><strong></strong><span> Views</span>' : icon + '<span></span>';
+        layout.target.append(badge);
       }
       const count = BigInt(counts.get(id));
       const label = `${exact.format(count)} views · Already loaded by X · Clearfeed`;
       if (badge.title !== label) {
         badge.title = label;
         badge.setAttribute('aria-label', label);
-        badge.lastElementChild.textContent = compact.format(count);
+        (layout.metadata ? badge.querySelector('strong') : badge.lastElementChild).textContent = compact.format(count);
       }
     }
   });
+  const ownSelector = `${selector}, [data-clearfeed-view-line]`;
   const observer = new MutationObserver(records => {
     // Ignore our own additions/text updates to avoid a scan-feedback loop.
-    if (records.some(record => !record.target.closest?.(selector) &&
-        (record.type === 'attributes' || [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType !== 1 || !node.matches(selector))))) schedule();
+    if (records.some(record => !record.target.closest?.(ownSelector) &&
+        (record.type === 'attributes' || [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType !== 1 || !node.matches(ownSelector))))) schedule();
   });
-  observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'data-testid'] });
+  observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'data-testid', 'datetime'] });
   const timer = setInterval(() => { if (enabled) schedule(); }, 5000);
+  window.addEventListener('popstate', schedule);
   ClearfeedSettings.watch(prefs => { enabled = prefs.views; scan(); }, () => {
     stopped = true;
     clearInterval(timer);
     clearTimeout(scheduled);
     observer.disconnect();
-    document.querySelectorAll(selector).forEach(node => node.remove());
+    document.querySelectorAll('article[data-testid="tweet"]').forEach(clean);
   });
 })();

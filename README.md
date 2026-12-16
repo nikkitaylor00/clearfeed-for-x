@@ -72,8 +72,8 @@ Snooze displays **Posts snoozed this tab** and a saved **All-time snoozed** coun
 
 ## Feed view counts
 
-**Feed view counts** in Preferences restores a small views indicator in a post’s action row when X has already loaded its count. It is on by default and can be switched off independently. Native view counters are left in place without duplicates. Clearfeed never invents a count: if X omits the data, no indicator appears.
+**Feed view counts** in Preferences shows the post’s local date and time followed by its view count above the action buttons in the feed, when X has already loaded that count. Comments and replies on a post page show a compact views indicator in their action row. It is on by default and can be switched off independently. Native view counters are left in place without duplicates. Clearfeed never invents a count: if X omits the data, no indicator appears.
 
-This feature reads only the matching post’s already loaded view-count data from X’s local rendering objects. It does not open posts, call X APIs, intercept requests, read cookies, or automate account actions. Counts reflect the loaded snapshot and can differ from a freshly opened post. No view counts or post IDs are saved. It adds no extension permissions. X can change its page structure and break this feature.
+This feature reads only the matching post’s already loaded view-count data from X’s local rendering objects. It does not open posts, call X APIs, intercept requests, read cookies, or automate account actions. The date line reserves its space before counts arrive so updates do not resize posts. Switching the feature off removes the added line. Dates use your device’s timezone. Counts reflect the loaded snapshot and can differ from a freshly opened post. No view counts or post IDs are saved. It adds no extension permissions. X can change its page structure and break this feature.
 
 Local display changes are not a guarantee against detection or account enforcement. X controls its rules and enforcement; Clearfeed cannot promise that using an extension is risk-free.

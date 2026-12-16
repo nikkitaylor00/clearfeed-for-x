@@ -36,12 +36,12 @@ export async function testViews(browser, menu) {
   }
   await toggle(false);
   await page.waitForFunction(() => !document.querySelector('[data-clearfeed-views]'), poll);
-  assert.deepEqual((await snapshot()).rows.map(({id, height}) => ({id, height})), geometry);
-  assert.equal((await snapshot()).scroll, before.scroll);
+  assert.equal(await page.$('[data-clearfeed-view-line]'), null);
   await toggle(true);
   await page.waitForFunction(() => document.querySelectorAll('[data-clearfeed-views]').length === 4, poll);
   assert.deepEqual((await snapshot()).rows.map(({id, height}) => ({id, height})), geometry);
-  assert.equal((await snapshot()).scroll, before.scroll);
+  // Manually changing layout settings may adjust scroll; count updates do not.
+  assert.ok(await page.$eval('#normal [data-clearfeed-view-line] time', n => n.textContent.includes('2026')));
 
   // Reused virtual row: old ID and count must disappear immediately, even if
   // the new tweet's props have not arrived yet. Never borrow a quoted count.
@@ -64,20 +64,26 @@ export async function testViews(browser, menu) {
     group.append(native);
   });
   await page.waitForFunction(() => !document.querySelector('#normal [data-clearfeed-views]'), poll);
+  const beforeUpdate = await snapshot();
+  await page.evaluate(() => { document.querySelector('#fiber').__reactFiber$fixture.memoizedProps.tweet.views.count='457'; document.querySelector('#fiber p').textContent='Updated text'; });
+  await page.waitForFunction(() => document.querySelector('#fiber [data-clearfeed-views]')?.title.startsWith('457 views'), poll);
+  assert.equal((await snapshot()).scroll, beforeUpdate.scroll);
+  assert.deepEqual((await snapshot()).rows.map(({id,height}) => ({id,height})), beforeUpdate.rows.map(({id,height}) => ({id,height})));
   await page.evaluate(() => history.pushState({}, '', '/person/status/101'));
   await page.waitForFunction(() => !document.querySelector('#zero [data-clearfeed-views]'), poll);
+  await page.waitForFunction(() => !document.querySelector('[data-clearfeed-view-line]') && !!document.querySelector('#fiber [data-clearfeed-views] svg'), poll);
   await page.setViewport({width: 358, height: 600});
   assert.equal((await snapshot()).width, 358);
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, [], 'View restoration must not issue network requests.');
   await page.close();
-  console.log('Views: exact IDs, props/fibers, zero/large/missing/quoted/invalid counts, no getters, native deduplication, recycled rows, toggle, unchanged geometry/scroll, narrow layout, no extra requests.');
+  console.log('Views: exact IDs, props/fibers, zero/large/missing/quoted/invalid counts, no getters, native deduplication, recycled rows, date line, reply action counters, toggle, unchanged geometry/scroll during count updates, narrow layout, no extra requests.');
 }
 
 const rows = ['normal','zero','large','fiber','missing','native','quote','invalid','getter'];
 const fixture = `<!doctype html><html><head><link rel="icon" href="data:,"><style>
 body{margin:0}article{box-sizing:border-box;padding:20px;border-bottom:1px solid #888;min-height:180px}p{margin:12px 0}[role=group]{display:flex;align-items:center;justify-content:space-between;height:32px;gap:3px}button{padding:0;border:0;background:none;width:24px;height:24px}
-</style></head><body>${rows.map((id,i)=>`<article id="${id}" data-testid="tweet"><div data-testid="User-Name"><a href="/person/status/${100+i}"><time>1h</time></a></div><p>Ordinary post</p><div role="group"><button data-testid="reply">↩</button><button>⇄</button><button>♡</button><button>G</button><button>B</button><button>S</button>${id==='native'?'<a href="/person/status/105/analytics">42 Views</a>':''}</div></article>`).join('')}
+</style></head><body>${rows.map((id,i)=>`<article id="${id}" data-testid="tweet"><div data-testid="User-Name"><a href="/person/status/${100+i}"><time datetime="2026-12-16T14:18:00.000Z">1h</time></a></div><p>Ordinary post</p><div role="group"><button data-testid="reply">↩</button><button>⇄</button><button>♡</button><button>G</button><button>B</button><button>S</button>${id==='native'?'<a href="/person/status/105/analytics">42 Views</a>':''}</div></article>`).join('')}
 <script>
 const data = (id,count)=>({rest_id:String(id),views:{count}});
 document.querySelector('#normal').__reactProps$fixture = {children:{props:{tweet:data(100,'1234')}}};
