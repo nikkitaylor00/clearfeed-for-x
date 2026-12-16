@@ -39,5 +39,6 @@ html[data-clearfeed-view-layout="feed"] article[data-testid="tweet"]:has([data-t
 .clearfeed-view-line > time { opacity: 1; }
 .clearfeed-view-line .clearfeed-views { display: inline; flex: 0 1 auto; max-width: none; font: inherit; opacity: 1; }
 .clearfeed-view-line .clearfeed-views > span { opacity: 1; }
+.clearfeed-view-line .clearfeed-views > span:last-child { color: var(--clearfeed-views-foreground, inherit); }
 .clearfeed-view-line strong { font-weight: 600; color: var(--clearfeed-views-foreground, inherit); }
 [data-clearfeed-view-row]::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); pointer-events: none; }

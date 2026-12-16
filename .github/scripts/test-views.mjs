@@ -22,6 +22,7 @@ export async function testViews(browser, menu) {
   assert.match(first.rows.find(r => r.id === 'normal').views, /^1,234 views/);
   assert.equal(await page.$eval('#normal .clearfeed-view-line', n => getComputedStyle(n).fontSize), '15px');
   assert.equal(await page.$eval('#normal .clearfeed-views strong', n => n.textContent), '1,234');
+  assert.ok(await page.$eval('#normal .clearfeed-views', n => getComputedStyle(n.querySelector('strong')).color === getComputedStyle(n.lastElementChild).color), 'Views label must match the count color');
   assert.match(first.rows.find(r => r.id === 'zero').views, /^0 views/);
   assert.match(first.rows.find(r => r.id === 'large').views, /^99,999,999,999,999,999,999 views/);
   assert.match(first.rows.find(r => r.id === 'fiber').views, /^456 views/);
