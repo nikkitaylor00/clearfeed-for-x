@@ -102,3 +102,33 @@
   });
   connect();
 })();
+
+(() => {
+  const version = chrome.runtime.getManifest().version;
+  const automatic = document.querySelector('#automatic');
+  const button = document.querySelector('#check-release');
+  const result = document.querySelector('#release-result');
+  async function refresh() {
+    const { autoUpdates = true, releaseState } = await chrome.storage.local.get(['autoUpdates','releaseState']);
+    automatic.checked = autoUpdates;
+    const state = releaseState?.installed === version ? releaseState : null;
+    document.querySelector('#release-label').textContent = state?.available ? 'Get v' + state.available : 'v' + version;
+    document.querySelector('#release-download').hidden = !state?.available;
+    result.textContent = !state ? '' : state.failed ? 'Check failed. Try again later.' :
+      (state.available ? 'Update available' : 'Up to date') + ' · ' + new Date(state.attempted).toLocaleDateString();
+  }
+  automatic.onchange = () => chrome.storage.local.set({ autoUpdates: automatic.checked });
+  button.onclick = async () => {
+    button.disabled = true;
+    result.textContent = 'Checking…';
+    try {
+      if (!await chrome.runtime.sendMessage({ kind:'clearfeed:check-update' })) throw Error();
+      await refresh();
+    } catch { result.textContent = 'Could not check. Reopen Clearfeed to retry.'; }
+    finally { button.disabled = false; }
+  };
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && (changes.releaseState || changes.autoUpdates)) refresh();
+  });
+  refresh();
+})();

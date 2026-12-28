@@ -10,6 +10,7 @@
   <script defer src="popup.js"></script>
   <script defer src="favorites.js"></script>
   <script defer src="snooze.js"></script>
+  <script defer src="analytics.js"></script>
 </head>
 <body>
   <main class="shell" aria-label="Clearfeed for X">
@@ -22,8 +23,18 @@
       <div class="status" id="status" data-state="ready" role="status"><span></span><b id="status-label">Starting</b></div>
     </header>
 
-    <nav class="favorites-tabs" aria-label="Clearfeed sections"><button id="tab-controls" aria-pressed="true">Controls</button><button id="tab-favorites" aria-pressed="false">Favorites</button></nav>
+    <nav class="favorites-tabs" aria-label="Clearfeed sections"><button id="tab-controls" aria-pressed="true">Controls</button><button id="tab-favorites" aria-pressed="false">Favorites</button><button id="tab-analytics" aria-pressed="false">Analytics</button></nav>
     <section id="favorites-panel" hidden><h1>Your favorites</h1><p>Keep people and topics close.</p><div class="favorite-switch-row"><div><label for="favorites-enabled">Favorites on X</label><small id="favorites-state" role="status">Active on X</small></div><input class="switch" type="checkbox" id="favorites-enabled" role="switch"></div><div class="favorite-switch-row"><label for="favorite-highlight">Spotlight matching posts</label><input class="switch" type="checkbox" id="favorite-highlight" role="switch"></div><div class="favorite-switch-row"><label for="favorite-profile-buttons">Save button on profiles</label><input class="switch" type="checkbox" id="favorite-profile-buttons" role="switch"></div><label for="favorite-kind">Save a</label><select id="favorite-kind"><option value="people">Person</option><option value="topics">Topic</option></select><form id="favorite-form"><label for="favorite-input">Handle, keyword, phrase or hashtag</label><div class="favorite-input-row"><input id="favorite-input" required maxlength="100" placeholder="@username or a topic"><button>Add</button></div></form><label for="favorite-search">Search favorites</label><input id="favorite-search" type="search" placeholder="Find a person or topic"><h2>People</h2><ul id="favorite-people"></ul><h2>Topics</h2><ul id="favorite-topics"></ul><fieldset class="spotlight-settings"><legend>Spotlight color</legend><div id="spotlight-colors" role="group" aria-label="Spotlight colors"></div><label class="spotlight-custom" for="spotlight-custom">Custom color<input id="spotlight-custom" type="color" value="#007aff"></label><div id="spotlight-preview">Blue spotlight</div></fieldset><p>Matching posts are highlighted in Home. Open your favorites feed to see posts from saved people and topics.</p><button id="favorite-open">Open favorites feed</button><p id="favorite-message" role="status"></p></section>
+    <section id="analytics-panel" hidden aria-labelledby="analytics-title">
+      <div class="analytics-heading"><div><h1 id="analytics-title">Your analytics</h1><p>A quick look, close at hand.</p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12m7 8V4m7 16V8"/></svg></div>
+      <a id="analytics-open" class="analytics-primary" href="https://x.com/i/account_analytics" target="_blank" rel="noopener">Open X analytics ↗</a>
+      <p id="analytics-updated" role="status">Open X analytics once to save a quick view.</p>
+      <div id="analytics-metrics" class="analytics-grid"></div>
+      <p class="analytics-note">A saved snapshot of X’s Overview, using the date range and filters selected there. Open the dashboard to update it. X controls access to analytics.</p>
+      <div class="favorite-switch-row"><div><label for="analyticsPreview">Save a local quick view</label><small>Only when you visit X analytics</small></div><input type="checkbox" class="switch" id="analyticsPreview" role="switch" disabled></div>
+      <button id="analytics-clear" type="button">Clear quick view</button>
+      <p id="analytics-error" role="alert" hidden></p>
+    </section>
     <section class="hero" aria-labelledby="hero-title">
       <img class="hero-art" src="icons/hero.svg" alt="">
       <div class="hero-copy">
@@ -60,6 +71,12 @@
         <input type="checkbox" class="switch" id="views" role="switch" disabled>
       </div>
       <div class="row">
+        <span class="tile tile-muted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7"/></svg></span>
+        <div class="row-text"><label for="engagement">Feed engagement counts</label><small>Beta · Likes, replies, quotes and reposts</small></div>
+        <input class="switch" type="checkbox" id="engagement" role="switch" disabled>
+      </div>
+
+      <div class="row">
         <span class="tile tile-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 6-6 4 4 6-7m-5 0h5v5"/></svg></span>
         <div class="row-text"><label for="trends">Promoted trends</label><small>Hide sponsored trends</small></div>
         <input type="checkbox" class="switch" id="trends" role="switch" disabled>
@@ -81,9 +98,20 @@
       </div>
     </section>
 
+    <details id="updates">
+      <summary>Updates <span id="release-label"></span></summary>
+      <label><input type="checkbox" id="automatic" checked> Check GitHub daily</label>
+      <p>Only public release details are requested. No X data is sent.</p>
+      <button type="button" id="check-release">Check now</button>
+      <p id="release-result" role="status"></p>
+      <div id="release-download" hidden>
+        <a href="https://github.com/nikkitaylor00/clearfeed-for-x/releases/latest" target="_blank" rel="noopener noreferrer">Get the latest release ↗</a>
+        <p>Download the macOS DMG or Windows ZIP. Replace the files in your current Clearfeed Extension folder. Click Reload at chrome://extensions and refresh X.</p>
+      </div>
+    </details>
     <p id="error" role="alert" hidden></p>
     <footer>
-      <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg> Stays on this device</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg> X data stays on this device</span>
       <button id="setup-help" type="button">Setup help</button>
       <button id="open-x" type="button">Open X <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6m-8 0h8v8"/></svg></button>
     </footer>

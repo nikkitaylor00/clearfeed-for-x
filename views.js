@@ -26,12 +26,12 @@
     post.querySelector(selector)?.remove();
     post.querySelector('[data-clearfeed-view-row]')?.removeAttribute('data-clearfeed-view-row');
   }
-  function prepare(post, id) {
+  function prepare(post, id, feed) {
     const group = post.querySelector('[role="group"]:has([data-testid="reply"])');
     if (!group) return;
     const source = timestamp(post)?.getAttribute('datetime');
     const date = source ? new Date(source) : undefined;
-    const metadata = !/\/status\/\d+/.test(location.pathname) && date && Number.isFinite(date.getTime());
+    const metadata = feed && date && Number.isFinite(date.getTime());
     const old = post.querySelector('[data-clearfeed-view-line]');
     if (!metadata) {
       if (old) clean(post);
@@ -61,15 +61,17 @@
   function scan() {
     scheduled = undefined;
     if (stopped) return;
-    document.documentElement?.setAttribute('data-clearfeed-view-layout', enabled ? (/\/status\/\d+/.test(location.pathname) ? 'replies' : 'feed') : 'off');
+    const mode = ClearfeedFeedLayout.mode();
+    document.documentElement?.setAttribute('data-clearfeed-view-layout', enabled ? mode : 'off');
     const ids = [];
     for (const post of Array.from(document.querySelectorAll('article[data-testid="tweet"]')).slice(0, 100)) {
       const id = idOf(post);
       const existing = post.querySelector(selector)?.dataset.clearfeedViews ?? post.querySelector('[data-clearfeed-view-line]')?.dataset.clearfeedViewLine;
-      const detail = location.pathname.match(/\/status\/(\d+)/)?.[1] === id;
+      const feed = ClearfeedFeedLayout.includes(post, mode);
+      const detail = !feed && location.pathname.match(/\/status\/(\d+)/)?.[1] === id;
       if (!enabled || !id || nativeCount(post) || detail) { clean(post); continue; }
       if (existing && existing !== id) clean(post);
-      prepare(post, id);
+      prepare(post, id, feed);
       ids.push(id);
     }
     pending = new Set(ids);
@@ -85,8 +87,9 @@
     const counts = new Map(results.filter(row => row && pending.has(row.id) && typeof row.count === 'string' && /^\d{1,20}$/.test(row.count)).map(row => [row.id, row.count]));
     for (const post of document.querySelectorAll('article[data-testid="tweet"]')) {
       const id = idOf(post);
-      if (!counts.has(id) || nativeCount(post) || location.pathname.match(/\/status\/(\d+)/)?.[1] === id) continue;
-      const layout = prepare(post, id);
+      const feed = ClearfeedFeedLayout.includes(post);
+      if (!counts.has(id) || nativeCount(post) || (!feed && location.pathname.match(/\/status\/(\d+)/)?.[1] === id)) continue;
+      const layout = prepare(post, id, feed);
       if (!layout) continue;
       let badge = post.querySelector(selector);
       if (!badge) {
@@ -114,6 +117,7 @@
   observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'data-testid', 'datetime'] });
   const timer = setInterval(() => { if (enabled) schedule(); }, 5000);
   window.addEventListener('popstate', schedule);
+  window.navigation?.addEventListener('currententrychange', schedule);
   ClearfeedSettings.watch(prefs => { enabled = prefs.views; scan(); }, () => {
     stopped = true;
     clearInterval(timer);

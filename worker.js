@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('settings.js');
+importScripts('settings.js', 'updates.js');
 
 const MAX_RECENT_DOCUMENTS = 256;
 let activityWrites = Promise.resolve();

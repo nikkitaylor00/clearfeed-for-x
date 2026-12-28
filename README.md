@@ -17,13 +17,13 @@ The DMG also contains **Manual Setup.txt**, **LICENSE.txt**, and **Install Clear
 
 ## Updates and removal
 
-Open the newer DMG and copy the new extension files into the same folder you loaded in Chrome. Click **Reload** on Clearfeed’s card at `chrome://extensions`, then refresh X. Keeping the same folder preserves your settings and all-time count. If you used the installer app, it placed the extension in `~/Library/Application Support/Clearfeed for X/extension`. You can update that copy using the app’s **Update Extension Files** button.
+Open the newer DMG and copy the new extension files into the same folder you loaded in Chrome. Click **Reload** on Clearfeed’s card at `chrome://extensions`, then refresh X. Keeping the same folder preserves your settings and all-time count. In **Controls → Updates**, Clearfeed can check its public GitHub release once a day. You can turn checks off or check manually. The check sends no X data. Chrome needs a manual reload to apply the update. If you used the installer app, it placed the extension in `~/Library/Application Support/Clearfeed for X/extension`. You can update that copy using the app’s **Update Extension Files** button.
 
 To remove Clearfeed, click **Remove** on its Chrome card. You can then delete the folder you used for the extension.
 
 ## Install on Windows
 
-1. [Download the Windows ZIP](https://github.com/nikkitaylor00/clearfeed-for-x/releases/download/v1.6.1/Clearfeed-for-X-1.6.1-Windows.zip), right-click it in File Explorer, and choose **Extract All**.
+1. [Open the latest release](https://github.com/nikkitaylor00/clearfeed-for-x/releases/latest), download the Windows ZIP, right-click it in File Explorer, and choose **Extract All**.
 2. Move the extracted **Clearfeed Extension** folder somewhere you’ll keep it, such as Documents.
 3. In Chrome 123 or newer, open `chrome://extensions`. Turn on **Developer mode**, click **Load unpacked**, and select the **Clearfeed Extension** folder containing `manifest.json`.
 4. Pin Clearfeed from Chrome’s Extensions menu, then open or refresh X. You can also open the **Windows Setup.txt** guide included in the ZIP.
@@ -74,6 +74,14 @@ Snooze displays **Posts snoozed this tab** and a saved **All-time snoozed** coun
 
 **Feed view counts** in Preferences shows the post’s local date and time followed by its view count above the action buttons in the feed, when X has already loaded that count. Comments and replies on a post page show a compact views indicator in their action row. It is on by default and can be switched off independently. Native view counters are left in place without duplicates. Clearfeed never invents a count: if X omits the data, no indicator appears.
 
-This feature reads only the matching post’s already loaded view-count data from X’s local rendering objects. It does not open posts, call X APIs, intercept requests, read cookies, or automate account actions. The date line reserves its space before counts arrive so updates do not resize posts. Switching the feature off removes the added line. Dates use your device’s timezone. Counts reflect the loaded snapshot and can differ from a freshly opened post. No view counts or post IDs are saved. It adds no extension permissions. X can change its page structure and break this feature.
+Opening a post or photo and returning to Home preserves your position when the timeline is available. Photos keep the feed layout behind the viewer.
+
+Enable **Feed engagement counts** in Preferences to try the beta. It restores likes, replies, quotes, and reposts when X has already loaded the counts and does not show them in the action row. Views has its own switch.
+
+This feature reads only the matching post’s already loaded count data from X’s local rendering objects. It does not open posts, call X APIs, intercept requests, read cookies, or automate account actions. The date line reserves its space before counts arrive so updates do not resize posts. Switching the feature off removes the added line. Dates use your device’s timezone. Counts reflect the loaded snapshot and can differ from a freshly opened post. No view counts or post IDs are saved. X can change its page structure and break this feature.
+
+## Analytics quick view
+
+Open **Analytics** in the toolbar menu for a direct link to X Analytics. When you visit the Overview tab, Clearfeed can save the displayed summary cards and time locally. Use **Clear quick view** to remove the snapshot, or switch off **Save a local quick view** to stop saving. The snapshot uses the date range and filters selected on X.
 
 Local display changes are not a guarantee against detection or account enforcement. X controls its rules and enforcement; Clearfeed cannot promise that using an extension is risk-free.

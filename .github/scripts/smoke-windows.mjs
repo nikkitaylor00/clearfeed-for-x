@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { testAnalytics } from './test-analytics.mjs';
+import { testEngagement } from './test-engagement.mjs';
+import { testFeedPosition } from './test-feed-position.mjs';
 import { testViews } from './test-views.mjs';
 import { testSnooze, testRestoredSnooze } from './test-snooze.mjs';
 import { createRequire } from 'node:module';
@@ -76,6 +79,9 @@ try {
   await checkFeed(page, true);
   console.log('The menu can pause and resume blocking.');
   await testViews(browser, menu);
+  await testFeedPosition(browser);
+  await testEngagement(browser, menu, extension);
+  await testAnalytics(browser, menu);
 
   await page.reload({ waitUntil: 'load' });
   await checkFeed(page, true);
@@ -205,6 +211,13 @@ try {
   profile.on('request', request => request.isNavigationRequest() ? request.respond({status:200,contentType:'text/html',body:'<div data-testid="UserName">Tester</div>'}) : request.abort());
   await profile.goto('https://x.com/tester');
   await profile.waitForFunction(() => document.querySelector('#clearfeed-save-person')?.textContent === 'Saved in Clearfeed', poll);
+  await profile.evaluate(() => {
+    const own = document.createElement('a');
+    own.dataset.testid = 'AppTabBar_Profile_Link';
+    own.href = '/tester';
+    document.body.append(own);
+  });
+  await profile.waitForSelector('#clearfeed-save-person', { hidden: true });
   console.log('Paused state persists after restart and resuming restores saved profile buttons.');
   console.log('Default blue, preset and custom spotlight colors passed and persisted after restart.');
   console.log('Favorites, preferences and all-time count survived a full Chrome restart.');

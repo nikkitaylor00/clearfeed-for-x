@@ -16,6 +16,7 @@ try {
     $files = @(
         'manifest.json', 'settings.js', 'worker.js', 'feed.js', 'feed.css',
         'popup.html', 'popup.js', 'popup.css', 'welcome.html', 'welcome.js',
+        'analytics.js', 'engagement.js', 'feed-position.js', 'updates.js',
         'views.js', 'views-reader.js', 'views.css', 'setup.css', 'favorites.js', 'snooze.js', 'snooze.css', 'LICENSE'
     )
     foreach ($file in $files) {

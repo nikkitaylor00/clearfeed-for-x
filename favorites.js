@@ -27,11 +27,12 @@
   let refresh;
   if (menu) {
     const panel = document.getElementById('favorites-panel');
-    const controls = [...document.querySelector('.shell').children].filter(node => !node.matches('.masthead, .favorites-tabs, #favorites-panel, footer, #error'));
-    for (const name of ['controls', 'favorites']) document.getElementById('tab-' + name).onclick = () => {
+    const controls = [...document.querySelector('.shell').children].filter(node => !node.matches('.masthead, .favorites-tabs, #favorites-panel, #analytics-panel, footer, #error'));
+    for (const name of ['controls', 'favorites', 'analytics']) document.getElementById('tab-' + name).onclick = () => {
       panel.hidden = name !== 'favorites';
+      document.getElementById('analytics-panel').hidden = name !== 'analytics';
       controls.forEach(node => { node.hidden = name !== 'controls'; });
-      for (const tab of ['controls', 'favorites']) document.getElementById('tab-' + tab).setAttribute('aria-pressed', String(name === tab));
+      for (const tab of ['controls', 'favorites', 'analytics']) document.getElementById('tab-' + tab).setAttribute('aria-pressed', String(name === tab));
     };
     const message = document.getElementById('favorite-message');
     const attempt = async operation => {
@@ -129,8 +130,10 @@
       }
       const profile = document.querySelector('[data-testid="UserName"]');
       const handle = location.pathname.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1]?.toLowerCase();
+      const ownHandle = document.querySelector('a[data-testid="AppTabBar_Profile_Link"]')?.getAttribute('href')?.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1]?.toLowerCase();
+      const ownProfile = handle === ownHandle || Boolean(document.querySelector('a[href="/settings/profile"]'));
       let button = document.getElementById('clearfeed-save-person');
-      if (state.profileButtons && profile && handle && !reserved.has(handle)) {
+      if (state.profileButtons && profile && handle && !ownProfile && !reserved.has(handle)) {
         if (!button) { button = document.createElement('button'); button.id = 'clearfeed-save-person'; profile.after(button); }
         const label = state.people.includes(handle) ? 'Saved in Clearfeed' : 'Add to Clearfeed favorites';
         if (button.textContent !== label) button.textContent = label;
